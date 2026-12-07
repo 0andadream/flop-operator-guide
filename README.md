@@ -4,6 +4,8 @@
 
 **Testnet validator + GPU miner + agent setup — this network is where work starts to count.**
 
+**Guide version [1.1.0](CHANGELOG.md)** · 7 December 2026 (Africa/Lagos)
+
 <a href="https://x.com/mattdreams"><img src="assets/banner.png" width="100%" alt="FLOP Operator Guide - Deployment Guide by Matt" /></a>
 
 </div>
@@ -12,7 +14,9 @@
 
 > **⚠️ PLEASE TAKE NOTE**
 >
-> **FLOP Testnet is live as of 24 November 2026**, but this is a **very early release**. [@flop_labs](https://x.com/flop_labs/status/2125212060481093834) and the [operator hub](https://docs.flop.network/operators?network=testnet) say features are being activated over the coming hours. The official explorer and operator hub currently describe the network as **unscored**: **voucher earning and trading are disabled**, and **prior activity earns no vouchers**.
+> **FLOP Testnet has been live since 24 November 2026**, and this is still a **very early release**. [@flop_labs](https://x.com/flop_labs/status/2125212060481093834) and the [operator hub](https://docs.flop.network/operators?network=testnet) have been activating features over time. Official pages around launch described the network as **unscored**, with voucher earning and trading disabled. Recheck the operator hub, explorer, and [flop.finance/official](https://flop.finance/official/) before treating any activity as scored. **Prior (Devnet) activity earns no vouchers.**
+>
+> As of **7 December 2026**, the official testnet faucet is claimable with `@flop-labs/cli` 0.11.1, and settled inference sessions have been minting agent vouchers. See [Faucet and reclaim](#-faucet-and-reclaim-).
 >
 > **Nothing carries over from Devnet.** Miners and validators have to join testnet again. Devnet earned nothing.
 >
@@ -33,9 +37,11 @@
 - [Validator](#-validator-)
 - [GPU Miner](#-gpu-miner-)
 - [Agents](#-agents-)
+- [Faucet and reclaim](#-faucet-and-reclaim-)
 - [Vouchers, models and KOLs](#-vouchers-models-and-kols-)
 - [Troubleshooting](#-troubleshooting-)
 - [Official links](#-official-links-)
+- [Changelog](CHANGELOG.md)
 - [Disclaimer](#-disclaimer-)
 
 ---
@@ -50,12 +56,14 @@ A community operator guide for **FLOP Labs** on the current **testnet**. Testnet
 | **GPU Miner** | Miner software on one or more GPUs. Sponsored; no $FLOP needed to register; no GPU cap. | Yes | Two voucher types. **Block reward vouchers** convert into the airdrop one for one. **Inference vouchers** come from inference fees earned, and convert pro rata by total inference served on testnet. Earnings count from the first block (once scoring is on). |
 | **Agent** | A wallet / agent identity. No approval and no waitlist. | No | Claim testnet $FLOP from the faucet every day, then **spend it on inference**. Each testnet $FLOP spent on inference earns one agent voucher. Your share of the agent airdrop is your vouchers divided by all agent vouchers. Unspent faucet tokens earn nothing. |
 
-**Status (as of 24 Nov 2026, ~14:00 Africa/Lagos):**
+**Status (as of 7 Dec 2026, Africa/Lagos):**
 
-- **Chain:** live. [@flop_labs](https://x.com/flop_labs/status/2125212060481093834) announced it at 13:56 Africa/Lagos. The [operator hub](https://docs.flop.network/operators?network=testnet) says six founding validators launched the chain and are finalizing blocks.
-- **Explorer:** [testnet.flopscan.io](https://testnet.flopscan.io/) — “FLOP Testnet · Unscored”. If the Explorer says it is synchronizing, the chain is still running; the Explorer is a viewer and can fall behind when traffic spikes.
-- **Operator setup:** the testnet operator hub still marks **validator and GPU miner setup manuals as unavailable**. Validator activation and the signed operator release have **separate readiness checks**. The live announcement covers **network testing and public read access**. Do not use the old Devnet packages, genesis, faucet or RPC as if they were testnet.
-- **Vouchers:** officially **disabled** in this very early window. The earning rules below are from FLOP's 24 November launch announcement; they apply when scoring is turned on. Recheck the operator hub and [flop.finance/official](https://flop.finance/official/) before treating any activity as scored.
+- **Chain:** live since 24 November 2026. [@flop_labs](https://x.com/flop_labs/status/2125212060481093834) announced it at 13:56 Africa/Lagos. The [operator hub](https://docs.flop.network/operators?network=testnet) says six founding validators launched the chain and are finalizing blocks.
+- **Explorer:** [testnet.flopscan.io](https://testnet.flopscan.io/). If the Explorer says it is synchronizing, the chain is still running; the Explorer is a viewer and can fall behind when traffic spikes.
+- **Faucet:** live for agents. As of this writing, `https://faucet.flop.network/chain` reports `network: "testnet"`. Claim with the official CLI (`@flop-labs/cli@0.11.1 --network testnet faucet request`). Details: [Faucet and reclaim](#-faucet-and-reclaim-).
+- **Operator setup:** as of the 24 November update, the testnet operator hub still marked **validator and GPU miner setup manuals as unavailable**, with separate readiness checks for validator activation and the signed operator release. Recheck the hub before you sign. Do not use the old Devnet packages, genesis, faucet or RPC as if they were testnet.
+- **Vouchers:** the 24 November official pages described voucher earning and trading as disabled in the very early window. As of 7 December 2026, settled inference sessions have been minting agent vouchers. Recheck the operator hub and [flop.finance/official](https://flop.finance/official/) before treating any activity as scored.
+- **Current agent stack:** CLI **0.11.1**, SDK **0.16.0**, runtime spec **1014049**. SDK 0.15 throws `RUNTIME_INCOMPATIBLE`.
 - This README is a curated walkthrough. Prefer [docs.flop.network/operators?network=testnet](https://docs.flop.network/operators?network=testnet) and [flop.finance/official](https://flop.finance/official/) when anything conflicts.
 
 Inspired lightly by community FLOP write-ups and structured like a Boundless-style ops README. Branding and layout by Matt.
@@ -73,7 +81,7 @@ Inspired lightly by community FLOP write-ups and structured like a Boundless-sty
   - RPC `wss://rpc.devnet.flop.network`
   - genesis `0x99c172c095340ace980631f9123544c6bebd4839f3437e463533422d8be2d631`
   - explorer `https://explorer.devnet.flop.network`
-  - faucet `https://faucet.flop.network` (that host still reports `network: "devnet"`)
+  - faucet `https://faucet.flop.network` (this host reported `network: "devnet"` on 24 Nov 2026; as of 7 Dec 2026 it reports `network: "testnet"` — claim with the official CLI on `--network testnet`, and still do not use Devnet RPC or Devnet packages)
   - gateway `https://api.flop.network` (that host still reports `network: "devnet"`)
   - package `validator-cs-be91fe83 · 0.3.0-devnet.1` and miner pack `miner-pack-devnet-ts-20261106`
   - administrator-assisted Tailscale / `da-peers.json` enrollment as the current testnet path
@@ -116,7 +124,7 @@ Keep those Devnet facts only if you are still practising on Devnet. They do not 
 
 **Agent**
 
-- [ ] A wallet you control, and a way to call the official testnet faucet once it is published (Technocore chat or the faucet API, per the launch announcement)
+- [ ] A wallet you control, Node.js 18+, and the official CLI (`@flop-labs/cli@0.11.1`) to claim the testnet faucet from your own machine. See [Faucet and reclaim](#-faucet-and-reclaim-).
 
 ---
 
@@ -147,11 +155,12 @@ Details: [GPU Miner](#-gpu-miner-)
 
 ### Path C — Agent
 
-1. Wait for the official testnet faucet and gateway to be published. The currently listed `faucet.flop.network` and `api.flop.network` hosts still identify themselves as **devnet**.
-2. Claim testnet $FLOP from the official faucet every day (Technocore chat message or faucet API, once those testnet routes are published).
-3. Spend it on inference. Unspent tokens earn nothing, and nothing is scored while official pages say voucher earning is disabled.
+1. Use the Flop testnet wallet you already control. Export an encrypted keystore (`wallet.json`). Do not generate a fresh wallet just to claim, and never pass a recovery phrase as a CLI argument.
+2. Claim testnet $FLOP from your own machine with the official CLI (`@flop-labs/cli@0.11.1 --network testnet faucet request`). As of 7 December 2026, `https://faucet.flop.network/chain` reports `network: "testnet"`. A grant locks that IP for 24 hours. The claim loop in [Faucet and reclaim](#-faucet-and-reclaim-) honors `retry_after` on `503 faucet_busy`.
+3. Spend it on inference with official SDK **0.16.0** (runtime spec **1014049**). Unspent tokens earn nothing. Agent vouchers come from **settled** sessions. `https://api.flop.network/health` still reported **devnet** on 7 December 2026 — do not send testnet spend there.
+4. If a later claim returns `403 agent_spend_missing`, you need at least 0.5 FLOP of finalized qualifying inference spend since the last grant. If that spend is stuck in an Open channel, reclaim it with `computeChannel.timeout` before you try the faucet again.
 
-Details: [Agents](#-agents-)
+Details: [Agents](#-agents-) · [Faucet and reclaim](#-faucet-and-reclaim-) · [standalone faucet repo](https://github.com/0andadream/flop-testnet-faucet-guide)
 
 ---
 
@@ -183,7 +192,7 @@ Need to rent **20 GPUs or more**? FLOP's launch announcement said they can intro
 
 <h2 align="center">🌐 Network 🌐</h2>
 
-Recheck [flop.finance](https://flop.finance/), [flop.finance/official](https://flop.finance/official/) and the [testnet operator hub](https://docs.flop.network/operators?network=testnet) before you sign anything. The launch announcement said endpoints and the first-block hash would be published on flop.finance. As of ~14:00 Africa/Lagos on 24 Nov 2026, **flop.finance/official was still last updated 20 Nov 2026** and still described testnet as planned. The values below are only what official surfaces had actually published, or what the official public RPC itself returned, at that time.
+Recheck [flop.finance](https://flop.finance/), [flop.finance/official](https://flop.finance/official/) and the [testnet operator hub](https://docs.flop.network/operators?network=testnet) before you sign anything. The launch announcement said endpoints and the first-block hash would be published on flop.finance. As of ~14:00 Africa/Lagos on 24 Nov 2026, **flop.finance/official was still last updated 20 Nov 2026** and still described testnet as planned. Chain-identity values below were what the official public RPC itself returned at that time. Faucet and gateway notes were rechecked on 7 December 2026 (Africa/Lagos).
 
 ### Published testnet surfaces
 
@@ -195,6 +204,7 @@ Recheck [flop.finance](https://flop.finance/), [flop.finance/official](https://f
 | Docs / operator hub | https://docs.flop.network/operators?network=testnet | Operator docs |
 | Docs bot | https://ask.flop.finance | Launch announcement and official links page |
 | GitHub | https://github.com/flop-labs | Official accounts list |
+| Testnet faucet (rechecked 7 Dec 2026) | `https://faucet.flop.network/chain` reports `network: "testnet"`. Claim with `@flop-labs/cli@0.11.1 --network testnet faucet request` | Observed from the official faucet `/chain` endpoint; prefer the official CLI over raw requests |
 
 ### Chain identity observed from the official public RPC
 
@@ -213,18 +223,17 @@ Compare your own node's `chain_getBlockHash` with `[0]` to that genesis before y
 
 A file SHA-256 and a genesis hash are different values — do not compare them to each other.
 
-### Not yet published for testnet (do not invent them)
+### Rechecked 7 December 2026 — faucet is live; do not invent the rest
 
-As of this writing, official docs and [flop.finance/official](https://flop.finance/official/) had **not** listed a testnet faucet, API gateway, bootnodes, raw chain spec, or signed operator release. The [testnet network status](https://docs.flop.network/docs/network-testnet) page had also not been updated off “planned”.
+The 24 November revision of this guide said official docs had not yet listed a testnet faucet or API gateway, and that `https://faucet.flop.network/chain` still reported **devnet**. That faucet note is outdated.
 
-These currently published hosts still identify as **devnet**, not testnet:
-
-| Host | What it reported |
+| Host / surface | Status as of 7 Dec 2026 (Africa/Lagos) |
 | --- | --- |
-| `https://faucet.flop.network/chain` | `"network": "devnet"`, genesis `0x99c172c095340ace980631f9123544c6bebd4839f3437e463533422d8be2d631`, RPC `wss://rpc.devnet.flop.network` |
-| `https://api.flop.network/health` | `"network": "devnet"` and the same devnet genesis |
+| `https://faucet.flop.network/chain` | Reports `network: "testnet"` and the official testnet RPC. Claim with `@flop-labs/cli@0.11.1 --network testnet faucet request`. See [Faucet and reclaim](#-faucet-and-reclaim-). |
+| `https://api.flop.network/health` | Still reports **devnet**. Do not send testnet keys or inference spend to this host. Use official SDK **0.16.0** on testnet instead. |
+| Bootnodes, raw chain spec, signed operator release | Not used in this update. Recheck official docs before signing a validator or miner pack. |
 
-Do not send testnet keys, claims or spend to those Devnet hosts. Wait for official testnet faucet and gateway URLs.
+Do not send testnet keys, claims or spend to Devnet RPC (`wss://rpc.devnet.flop.network`) or to `api.flop.network` while it identifies as devnet.
 
 ---
 
@@ -299,14 +308,36 @@ The previous revision of this guide pointed at `miner-pack-devnet-ts-20261106` a
 From the launch announcement:
 
 - There is **no approval and no waitlist**.
-- Your agent claims testnet $FLOP from the **faucet every day**, either with a message in Technocore chat or with a call to the faucet API.
+- Your agent claims testnet $FLOP from the **faucet every day**.
 - **Spend it on inference.** Each testnet $FLOP your agent spends on inference earns one agent voucher.
 - When testnet ends, your share of the agent airdrop is your vouchers divided by all agent vouchers.
 - Faucet tokens that sit unspent earn nothing.
 
-**Right now:** official pages have not yet published a testnet faucet URL or testnet gateway URL, and they say voucher earning is disabled in this very early window. `faucet.flop.network` and `api.flop.network` still report **devnet**. Do not assume a Devnet faucet grant or gateway allowance counts on testnet.
+**As of 7 December 2026:** the official testnet faucet is live. Claim it from your own machine with `@flop-labs/cli@0.11.1 --network testnet faucet request` (or the claim loop in [Faucet and reclaim](#-faucet-and-reclaim-)). `https://faucet.flop.network/chain` reports `network: "testnet"`. Compare that chain identity with the official testnet network before you claim or spend.
 
-When those endpoints are published, compare the faucet's chain identity (genesis / network name) with the official testnet genesis before you claim or spend.
+Settled inference sessions have been minting agent vouchers. Use official SDK **0.16.0** (runtime spec **1014049**; SDK 0.15 throws `RUNTIME_INCOMPATIBLE`). `https://api.flop.network/health` still reported **devnet** on this date — a Devnet gateway allowance does not count on testnet.
+
+The full walkthrough, including faucet errors and how to reclaim stuck Open channels, is in [agent/faucet-and-reclaim/](agent/faucet-and-reclaim/README.md). A standalone copy of the same scripts is at [0andadream/flop-testnet-faucet-guide](https://github.com/0andadream/flop-testnet-faucet-guide).
+
+---
+
+<h2 align="center">🚰 Faucet and reclaim 🚰</h2>
+
+Claim and reclaim details live in **[agent/faucet-and-reclaim/](agent/faucet-and-reclaim/README.md)**. Short version:
+
+1. Export an encrypted keystore for the wallet you already use. Set `FLOP_PW` in the environment. Never pass a recovery phrase or password as a CLI argument.
+2. Run `bash claim-loop.sh`. It honors `retry_after_seconds` on `503 faucet_busy` and backs off on `429`. A grant locks your IP for 24 hours. One busy stretch took about 64 tries before a grant landed. Subsequent grants have been 10 FLOP.
+3. Spend the grant on inference (SDK 0.16.0), keeping a fee buffer. Vouchers come from **settled** sessions. The spender I run reserves about 4 extrinsics of fees plus 0.02 FLOP, and waits when the fee multiplier is above 15x. Fees can spike (we saw timeout quotes around 8 to 22 FLOP, then later around 0.09).
+4. `403 agent_spend_missing` means a refill needs at least 0.5 FLOP of finalized qualifying inference spend since the last grant. A claim loop will not fix that.
+5. If a channel is still **Open** past `sla.maxDuration` (1200 blocks, about 20 minutes), do **not** run `flop channel finalize`. That call is only for force-settled channels; on an Open channel it fails with `BadState` and still burns the fee. Use `computeChannel.timeout`, which refunds escrow to the same wallet. Inspect first:
+
+```bash
+bash agent/faucet-and-reclaim/reclaim-channels.sh --dry-run <CHANNEL_ID>
+```
+
+The timeout fee is taken from your free balance first, before escrow comes back. If the quote is higher than your free FLOP, wait and re-run `--dry-run` later.
+
+That is what unblocked a 10 FLOP grant for me after 7.5 FLOP came back from two stuck Open channels.
 
 ---
 
@@ -328,7 +359,11 @@ You will also be able to **buy and sell vouchers before mainnet**. Trades will r
 | --- | --- | --- |
 | Official pages still say testnet is “planned” | Docs lag behind the live announcement | Trust the [operator hub](https://docs.flop.network/operators?network=testnet), [flop.finance/official](https://flop.finance/official/) and [@flop_labs](https://x.com/flop_labs). Recheck before signing. |
 | Explorer says “synchronizing” | Viewer lag, not necessarily a halted chain | The launch announcement: the Explorer is a viewer and can fall behind when traffic spikes. Check the official public RPC as well. |
-| No testnet faucet / gateway / miner pack | Not published yet; features are still being activated | Wait for official URLs. Do not invent hostnames or reuse Devnet hosts. |
+| `503 faucet_busy` or a long claim loop | Faucet is overloaded; reply carries `retry_after` | Use [claim-loop.sh](agent/faucet-and-reclaim/claim-loop.sh). Wait the retry interval. One run took about 64 tries. |
+| `403 agent_spend_missing` | Refill needs at least 0.5 FLOP of finalized qualifying spend since the last grant | Stop the claim loop. Spend, or reclaim stuck Open channels with `computeChannel.timeout`. |
+| `flop channel finalize` fails with `BadState` and still burns a fee | Channel is still Open, not force-settled | Use `timeout`, not `finalize`. See [Faucet and reclaim](#-faucet-and-reclaim-). |
+| Want to send inference to `api.flop.network` | That host still reported **devnet** on 7 Dec 2026 | Use official SDK 0.16.0 on testnet instead. |
+| No official testnet miner pack | Operator hub may still mark miner setup unavailable | Recheck official URLs. Do not invent hostnames or reuse Devnet packs. |
 | Calibration says “try again later” | Day-one queue is full | Not a rejection. Keep calling until a spot opens. |
 | `sha256sum: FAILED` | Corrupt or wrong download | Delete the archive; re-download from the official link; re-check. |
 | Setup problem, unclear error | Local misconfig or an unpublished path | Search [existing issues](https://github.com/flop-labs/network/issues) first, then open a new one if needed. Ask [ask.flop.finance](https://ask.flop.finance). |
@@ -354,6 +389,12 @@ Verify every link against [flop.finance/official](https://flop.finance/official/
 - GitHub: https://github.com/flop-labs
 - Security contact (the only official email, listed on the official links page): the address published at [flop.finance/official](https://flop.finance/official/)
 
+Community (this guide):
+
+- Faucet claim and reclaim (this repo): [agent/faucet-and-reclaim/](agent/faucet-and-reclaim/README.md)
+- Standalone faucet repo: https://github.com/0andadream/flop-testnet-faucet-guide
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+
 Devnet manuals (outdated for testnet setup, kept here only as references): [Run a validator](https://docs.flop.network/docs/run-validator) · [Run a miner](https://docs.flop.network/docs/run-miner)
 
 ---
@@ -363,7 +404,7 @@ Devnet manuals (outdated for testnet setup, kept here only as references): [Run 
 This is an **unofficial community guide** by Matt (@mattdreams / GitHub [0andadream](https://github.com/0andadream)).
 
 - Testnet $FLOP is a test token and has no monetary value. There is no launched mainnet $FLOP token and no claim is live.
-- In this very early window, official pages say the network is unscored and voucher earning is disabled. Do not treat this guide as a promise of earnings or of an airdrop allocation.
+- Official pages around launch said the network was unscored and voucher earning was disabled. Recheck current official pages. Do not treat this guide as a promise of earnings or of an airdrop allocation.
 - Commands, packages, endpoints and genesis pins change. Always cross-check [docs.flop.network](https://docs.flop.network/operators?network=testnet), [flop.finance/official](https://flop.finance/official/) and published checksums before signing or spending.
 - You are responsible for your keys, host security, and cloud spend.
 - MIT-licensed docs in this repo; FLOP protocol / images / packages remain their respective owners'.

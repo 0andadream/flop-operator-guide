@@ -7,3 +7,21 @@ da-peers.json
 tailnet-key.age
 node_modules/
 .pnpm-store/
+
+# Agent keystores and secrets (faucet / reclaim scripts)
+wallet.json
+*.keystore.json
+*.pem
+identity.pem
+.passphrase
+ks.pass
+.env
+.env.*
+!.env.example
+mnemonic*
+*mnemonic*
+*.key
+*.keyfile
+last-unusual-reply.json
+*.log
+*.jsonl
